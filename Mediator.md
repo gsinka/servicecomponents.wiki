@@ -37,7 +37,7 @@ If you're using the base class you get also some helper functions and components
 ``` csharp
 public class TestCommandHandler : CommandHandler<TestCommand>
 {
-    public TT(ILogger log, ICorrelation correlation, ISendQuery querySender, IPublishEvent eventPublisher) : base(log, correlation, querySender, eventPublisher)
+    public TestCommandHandler (ILogger log, ICorrelation correlation, ISendQuery querySender, IPublishEvent eventPublisher) : base(log, correlation, querySender, eventPublisher)
     {
     }
 
@@ -47,6 +47,30 @@ public class TestCommandHandler : CommandHandler<TestCommand>
     }
 }
 ```
+## Behavior
 
+For convenient behavior implementation all handlers can be extended with pre, post and failure handlers. In case of commands for example you can define your behavior like this:
+
+``` csharp
+public class TestBehavior : IPreHandleCommand<TestCommand>, IPostHandleCommand<TestCommand>, IHandleCommandFailure<TestCommand>
+{
+    public Task PreHandleAsync(TestCommand command, CancellationToken cancellationToken = default)
+    {
+        // Executes before actual command handler
+    }
+
+    public Task PostHandleAsync(TestCommand command, CancellationToken cancellationToken = default)
+    {
+        // Executed after successful command handling
+    }
+
+    public Task HandleFailureAsync(TestCommand command, Exception exception, CancellationToken cancellationToken = default)
+    {
+        // Executed on command failure
+    }
+}
+```
+
+Please note that behavior classes are resolved for every request.
 
 
